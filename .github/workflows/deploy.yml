@@ -1,0 +1,38 @@
+name: deploy
+
+on:
+  push:
+    branches: [develop]
+  workflow_dispatch:
+    inputs:
+      image_digest:
+        description: "Immutable GHCR image digest to promote to prod (e.g. ghcr.io/karan-devops-509/poc-app@sha256:...)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  packages: write
+  id-token: write
+
+jobs:
+  deploy-dev:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+    uses: karan-devops-509/gitops-poc/.github/workflows/deploy.yml@main
+    with:
+      service_name: poc-app
+      target_env: dev
+    secrets:
+      GITOPS_APP_ID: ${{ secrets.GITOPS_APP_ID }}
+      GITOPS_APP_PRIVATE_KEY: ${{ secrets.GITOPS_APP_PRIVATE_KEY }}
+
+  promote-prod:
+    if: github.event_name == 'workflow_dispatch'
+    uses: karan-devops-509/gitops-poc/.github/workflows/deploy.yml@main
+    with:
+      service_name: poc-app
+      target_env: prod
+      image_digest: ${{ inputs.image_digest }}
+    secrets:
+      GITOPS_APP_ID: ${{ secrets.GITOPS_APP_ID }}
+      GITOPS_APP_PRIVATE_KEY: ${{ secrets.GITOPS_APP_PRIVATE_KEY }}
