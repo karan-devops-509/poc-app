@@ -15,6 +15,7 @@ type infoResponse struct {
 	Version            string `json:"version"`
 	SecretLoaded       bool   `json:"secret_loaded"`
 	SecretSha256Prefix string `json:"secret_sha256_prefix,omitempty"`
+	Message            string `json:"message,omitempty"`
 }
 
 func writeJSON(w http.ResponseWriter, status int, v any) {
@@ -46,6 +47,7 @@ func main() {
 			Env:          envOrDefault("APP_ENV", "unknown"),
 			Version:      envOrDefault("APP_VERSION", "dev"),
 			SecretLoaded: secret != "",
+			Message:      "hello from hands-on lab 3!",
 		}
 		if secret != "" {
 			sum := sha256.Sum256([]byte(secret))
